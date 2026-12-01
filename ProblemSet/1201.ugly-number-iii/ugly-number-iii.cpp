@@ -1,37 +1,29 @@
 class Solution {
 public:
-    long gcd(long a,long b)
-    {
-        if(b==0)
-            return a;
-        else
-            return gcd(b,a%b);
-    }
-    long lcm(long a,long b)
-    {
-        return a*b/gcd(a,b);
-    }
-    long helper(int n,int a,int b,int c)
-    {
-        long setA=n/a;
-        long setB=n/b;
-        long setC=n/c;
-        long setAB=n/lcm(a,b);
-        long setBC=n/lcm(b,c);
-        long setAC=n/lcm(a,c);
-        long setABC=n/lcm(lcm(a,b),c);
-        return setA+setB+setC-setAB-setBC-setAC+setABC;
-    }
     int nthUglyNumber(int n, int a, int b, int c) {
-        long left=1,right=2e9;
-        while(left<=right)
-        {
-            long mid=(left+right)/2;
-            if(helper(mid,a,b,c)<n)
-                left=mid+1;
-            else // helper(mid,a,b,c)>=n
-                right=mid-1;
+        // Precompute four LCMs so each evaluation of f(x) takes O(1) time.
+        long long lab = lcm((long long)a, (long long)b);
+        long long lac = lcm((long long)a, (long long)c);
+        long long lbc = lcm((long long)b, (long long)c);
+        long long labc = lcm(lab, (long long)c);
+
+        // Inclusion-exclusion: count the ugly numbers in [1, x].
+        auto countUgly = [&](long long x) -> long long {
+            return x / a + x / b + x / c - x / lab - x / lac - x / lbc +
+                   x / labc;
+        };
+
+        // Binary search for the smallest x with f(x) >= n, the n-th ugly
+        // number.
+        long long lo = 1, hi = 2000000000LL;
+        while (lo < hi) {
+            long long mid = lo + (hi - lo) / 2;
+            if (countUgly(mid) >= n) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
         }
-        return left;
+        return (int)lo;
     }
 };
